@@ -32,6 +32,12 @@
                 <a class="nav-link" href="{{ path('app_movie_index') }}">Films</a>
                 <a class="nav-link" href="{{ path('app_actor_index') }}">Acteurs</a>
                 <a class="nav-link" href="{{ path('app_category_index') }}">Catégories</a>
+                <!-- Connecté-->
+                {% if app.user %}
+                        {{ app.user.userIdentifier }} est connecté, <a href="{{ logout_path() }}">Logout</a>
+                {% else %}
+                        <a href="{{ path('app_login') }}">Login</a>
+                {% endif %}
             </div>
         </div>
     </nav>
