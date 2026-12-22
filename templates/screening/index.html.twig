@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Séances - BelgianProd{% endblock %}
+
+{% block body %}
+
+    <h1>Programmation des séances</h1>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('warning') %}
+        <div class="alert alert-warning">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('danger') %}
+        <div class="alert alert-danger">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <table class="table table-hover table-striped">
+        <thead>
+            <tr>
+                <th>Film</th>
+                <th>Date</th>
+                <th>Heure</th>
+                <th>Salle</th>
+                <th>Places disponibles</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for screening in screenings %}
+                <tr>
+                    <td>{{ screening.movie.title }}</td>
+                    <td>{{ screening.date|date('d/m/Y') }}</td>
+                    <td>{{ screening.startTime|date('H:i') }}</td>
+                    <td>{{ screening.room }}</td>
+
+                    <td>
+                        {{ screening.places - screening.users|length }}
+                        / {{ screening.places }}
+                    </td>
+
+                    <td>
+                        {% if app.user %}
+
+                            {% if screening.users.contains(app.user) %}
+
+                                <form method="post"
+                                      action="{{ path('app_screening_unregister', {'id': screening.id}) }}">
+
+                                    <input type="hidden" name="_token"
+                                           value="{{ csrf_token('unregister' ~ screening.id) }}">
+
+                                    <button class="btn btn-warning btn-sm">
+                                        Se désinscrire
+                                    </button>
+                                </form>
+
+                            {% elseif screening.users|length < screening.places %}
+
+                                <form method="post"
+                                      action="{{ path('app_screening_register', {'id': screening.id}) }}">
+
+                                    <input type="hidden" name="_token"
+                                           value="{{ csrf_token('register' ~ screening.id) }}">
+
+                                    <button class="btn btn-success btn-sm">
+                                        S'inscrire
+                                    </button>
+                                </form>
+
+                            {% else %}
+
+                                <span class="badge bg-danger">Complet</span>
+
+                            {% endif %}
+
+                        {% else %}
+
+                            <a href="{{ path('app_login') }}" class="btn btn-primary btn-sm">
+                                Se connecter pour s'inscrire
+                            </a>
+
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">
+                        Aucune séance disponible.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% endblock %}

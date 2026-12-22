@@ -32,9 +32,16 @@ class Movie
     #[ORM\ManyToMany(targetEntity: Actor::class, inversedBy: 'movies')]
     private Collection $actors;
 
+    /**
+     * @var Collection<int, Screening>
+     */
+    #[ORM\OneToMany(targetEntity: Screening::class, mappedBy: 'movie')]
+    private Collection $screenings;
+
     public function __construct()
     {
         $this->actors = new ArrayCollection();
+        $this->screenings = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -98,6 +105,31 @@ class Movie
     public function removeActor(Actor $actor): static
     {
         $this->actors->removeElement($actor);
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Screening>
+     */
+    public function getScreenings(): Collection
+    {
+        return $this->screenings;
+    }
+
+    public function addScreening(Screening $screening): static
+    {
+        if (!$this->screenings->contains($screening)) {
+            $this->screenings->add($screening);
+            $screening->setMovie($this);
+        }
+
+        return $this;
+    }
+
+    public function removeScreening(Screening $screening): static
+    {
+        $this->screenings->removeElement($screening);
 
         return $this;
     }

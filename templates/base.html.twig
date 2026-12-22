@@ -1,9 +1,12 @@
+```twig
 <!DOCTYPE html>
 <html>
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
+        <title>{% block title %}BelgianProd{% endblock %}</title>
+
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+
         {% block stylesheets %}
             <link rel="stylesheet" href="{{ asset('styles/slate.min.css') }}">
             <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
@@ -15,37 +18,66 @@
 
         {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
         {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+            <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
+            <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+            <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
+
     <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="{{ path('app_movie_index') }}">
-                BelgianProd
-            </a>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container">
 
-            <div class="navbar-nav">
-                <a class="nav-link" href="{{ path('app_movie_index') }}">Films</a>
-                <a class="nav-link" href="{{ path('app_actor_index') }}">Acteurs</a>
-                <a class="nav-link" href="{{ path('app_category_index') }}">Catégories</a>
-                <!-- Connecté-->
-                {% if app.user %}
-                        {{ app.user.userIdentifier }} est connecté, <a href="{{ logout_path() }}">Logout</a>
-                {% else %}
-                        <a href="{{ path('app_login') }}">Login</a>
-                {% endif %}
+                <a class="navbar-brand" href="{{ path('app_movie_index') }}">
+                    BelgianProd
+                </a>
+
+                <div class="navbar-nav">
+
+                    <a class="nav-link" href="{{ path('app_movie_index') }}">Films</a>
+                    <a class="nav-link" href="{{ path('app_actor_index') }}">Acteurs</a>
+                    <a class="nav-link" href="{{ path('app_category_index') }}">Catégories</a>
+
+                    {% if is_granted('ROLE_USER') %}
+                        <a class="nav-link" href="{{ path('app_screening_index') }}">
+                            Séances
+                        </a>
+                        <a class="nav-link" href="{{ path('app_my_screenings') }}">
+                            Mes séances
+                        </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a class="nav-link" href="{{ path('app_movie_new') }}">Ajouter un film</a>
+                        <a class="nav-link" href="{{ path('app_actor_new') }}">Ajouter un acteur</a>
+                        <a class="nav-link" href="{{ path('app_category_new') }}">Ajouter une catégorie</a>
+                        <a class="nav-link" href="{{ path('app_screening_new') }}">Ajouter une séance</a>
+                    {% endif %}
+
+                </div>
+
+                <div class="navbar-nav ms-auto">
+
+                    {% if app.user %}
+                        <span class="nav-link">
+                            {{ app.user.userIdentifier }}
+                        </span>
+                        <a class="nav-link" href="{{ logout_path() }}">Déconnexion</a>
+                    {% else %}
+                        <a class="nav-link" href="{{ path('app_login') }}">Connexion</a>
+                    {% endif %}
+
+                </div>
+
             </div>
-        </div>
-    </nav>
+        </nav>
 
-    <main class="container py-4">
-        {% block body %}
-        {% endblock %}
-    </main>
+        <main class="container py-4">
+            {% block body %}
+            {% endblock %}
+        </main>
 
-</body>
+    </body>
 </html>
+```

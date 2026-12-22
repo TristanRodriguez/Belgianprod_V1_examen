@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes séances{% endblock %}
+
+{% block body %}
+
+    <h1>Mes séances</h1>
+
+    <table class="table table-hover table-striped">
+        <thead>
+            <tr>
+                <th>Film</th>
+                <th>Date</th>
+                <th>Heure</th>
+                <th>Salle</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for screening in screenings %}
+                <tr>
+                    <td>{{ screening.movie.title }}</td>
+                    <td>{{ screening.date|date('d/m/Y') }}</td>
+                    <td>{{ screening.startTime|date('H:i') }}</td>
+                    <td>{{ screening.room }}</td>
+                    <td>
+                        <form method="post"
+                              action="{{ path('app_screening_unregister', {'id': screening.id}) }}">
+
+                            <input type="hidden" name="_token"
+                                   value="{{ csrf_token('unregister' ~ screening.id) }}">
+
+                            <button class="btn btn-secondary btn-sm">
+                                Se désinscrire
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">
+                        Vous n'êtes inscrit à aucune séance.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% endblock %}

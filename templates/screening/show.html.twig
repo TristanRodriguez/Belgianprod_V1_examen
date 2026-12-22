@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Screening{% endblock %}
+
+{% block body %}
+    <h1>Screening</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ screening.id }}</td>
+            </tr>
+            <tr>
+                <th>Date</th>
+                <td>{{ screening.date ? screening.date|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
+                <th>StartTime</th>
+                <td>{{ screening.startTime ? screening.startTime|date('H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Room</th>
+                <td>{{ screening.room }}</td>
+            </tr>
+            <tr>
+                <th>Places</th>
+                <td>{{ screening.places }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_screening_index') }}">back to list</a>
+
+    <a href="{{ path('app_screening_edit', {'id': screening.id}) }}">edit</a>
+
+    {{ include('screening/_delete_form.html.twig') }}
+{% endblock %}

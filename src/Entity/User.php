@@ -3,9 +3,12 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use App\Entity\Screening;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name : 'users')]
@@ -24,6 +27,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column]
     private array $roles = [];
+
+    /**
+     * @var Collection<int, Screening>
+     */
+    #[ORM\ManyToMany(targetEntity: Screening::class, inversedBy: 'users')]
+    private Collection $screenings;
+
+    public function __construct()
+    {
+        $this->screenings = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -78,5 +92,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function eraseCredentials(): void
     {
         // Efface les données sensibles temporaires si nécessaire.
+    }
+
+    /**
+     * @return Collection<int, Screening>
+     */
+    public function getScreenings(): Collection
+    {
+        return $this->screenings;
+    }
+
+    public function addScreening(Screening $screening): static
+    {
+        if (!$this->screenings->contains($screening)) {
+            $this->screenings->add($screening);
+        }
+
+        return $this;
+    }
+
+    public function removeScreening(Screening $screening): static
+    {
+        $this->screenings->removeElement($screening);
+
+        return $this;
     }
 }
